@@ -1,1 +1,202 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honey Hosiery Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f3f4f6;margin:0;padding:18px}
+main{max-width:650px;margin:auto}
+.box{background:white;padding:18px;margin:15px 0;border-radius:12px}
+h2{color:#172554}
+input,textarea,button{width:100%;box-sizing:border-box;padding:12px;margin:7px 0}
+button{background:#172554;color:white;border:0;border-radius:7px}
+.delete{background:#b42318}
+.item{border-top:1px solid #ddd;padding:14px 0}
+.item img{width:110px;height:110px;object-fit:cover}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h2>Honey Hosiery Admin</h2>
+
+<div class="box" id="loginBox">
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="panel" class="hidden">
+<div class="box">
+<button id="logoutBtn">Logout</button>
+<h3>Add / Edit Product</h3>
+<input id="name" placeholder="Product name">
+<input id="category" placeholder="Category">
+<input id="price" type="number" placeholder="Price">
+<textarea id="description" placeholder="Product details"></textarea>
+<label>Product photo</label>
+<input id="photo" type="file" accept="image/*">
+<button id="saveBtn">Save Product</button>
+<button id="clearBtn">Clear Form</button>
+<p id="msg"></p>
+</div>
+
+<div class="box">
+<h3>All Products</h3>
+<div id="products">Loading...</div>
+</div>
+</div>
+</main>
+
+<script>
+const URL="https://dioyhfysqbozmgywdodr.supabase.co";
+const KEY="sb_publishable_eIdrcjUGtgG3mnjY_dH3Og_9RjvRgKn";
+const db=supabase.createClient(URL,KEY);
+
+const el=id=>document.getElementById(id);
+let editingId=null;
+
+el("loginBtn").onclick=async()=>{
+ const {error}=await db.auth.signInWithPassword({
+  email:el("email").value,
+  password:el("password").value
+ });
+ if(error){el("loginMsg").textContent=error.message;return;}
+ showPanel();
+};
+
+async function showPanel(){
+ el("loginBox").classList.add("hidden");
+ el("panel").classList.remove("hidden");
+ await loadProducts();
+}
+
+el("logoutBtn").onclick=async()=>{
+ await db.auth.signOut();
+ el("panel").classList.add("hidden");
+ el("loginBox").classList.remove("hidden");
+};
+
+async function loadProducts(){
+ el("products").textContent="Loading...";
+ const {data,error}=await db.from("Product").select("*").order("id");
+ if(error){el("products").textContent=error.message;return;}
+
+ el("products").replaceChildren();
+
+ data.forEach(p=>{
+  const item=document.createElement("div");
+  item.className="item";
+
+  if(p.image_url){
+   const img=document.createElement("img");
+   img.src=p.image_url;
+   item.append(img);
+  }
+
+  const title=document.createElement("h3");
+  title.textContent=p.name||"";
+  const details=document.createElement("p");
+  details.textContent=(p.category||"")+" | Rs. "+(p.price||0);
+  const desc=document.createElement("p");
+  desc.textContent=p.description||"";
+
+  const edit=document.createElement("button");
+  edit.textContent="Edit";
+  edit.onclick=()=>editProduct(p.id);
+
+  const del=document.createElement("button");
+  del.textContent="Delete";
+  del.className="delete";
+  del.onclick=()=>deleteProduct(p.id);
+
+  item.append(title,details,desc,edit,del);
+  el("products").append(item);
+ });
+
+ if(data.length===0)el("products").textContent="No products yet.";
+}
+
+async function saveProduct(){
+ const productName=el("name").value.trim();
+ if(!productName){alert("Product name likho");return;}
+
+ el("msg").textContent="Saving...";
+ const file=el("photo").files[0];
+ let imageUrl="";
+
+ if(file){
+  const fileName=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const {error}=await db.storage.from("product-images").upload(fileName,file);
+  if(error){el("msg").textContent=error.message;return;}
+  imageUrl=db.storage.from("product-images").getPublicUrl(fileName).data.publicUrl;
+ }
+
+ const values={
+  name:productName,
+  category:el("category").value,
+  price:Number(el("price").value)||0,
+  description:el("description").value
+ };
+
+ if(imageUrl)values.image_url=imageUrl;
+
+ let result;
+ if(editingId){
+  result=await db.from("Product").update(values).eq("id",editingId);
+ }else{
+  result=await db.from("Product").insert([values]);
+ }
+
+ if(result.error){el("msg").textContent=result.error.message;return;}
+
+ el("msg").textContent="Product saved successfully!";
+ clearForm();
+ await loadProducts();
+}
+
+async function editProduct(id){
+ const {data,error}=await db.from("Product").select("*").eq("id",id).single();
+ if(error){alert(error.message);return;}
+
+ editingId=id;
+ el("name").value=data.name||"";
+ el("category").value=data.category||"";
+ el("price").value=data.price||"";
+ el("description").value=data.description||"";
+ el("msg").textContent="Editing product. Choose a new photo only if needed.";
+ window.scrollTo(0,0);
+}
+
+async function deleteProduct(id){
+ if(!confirm("Delete this product?"))return;
+ const {error}=await db.from("Product").delete().eq("id",id);
+ if(error){alert(error.message);return;}
+ await loadProducts();
+}
+
+function clearForm(){
+ editingId=null;
+ el("name").value="";
+ el("category").value="";
+ el("price").value="";
+ el("description").value="";
+ el("photo").value="";
+ el("msg").textContent="";
+}
+
+el("saveBtn").onclick=saveProduct;
+el("clearBtn").onclick=clearForm;
+
+db.auth.getSession().then(({data})=>{
+ if(data.session)showPanel();
+});
+</script>
+</body>
+</html>
+
