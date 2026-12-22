@@ -66,6 +66,7 @@ window.products = document.getElementById("products");
 window.loginMsg = document.getElementById("loginMsg");
 window.msg = document.getElementById("msg");
 el("loginBtn").onclick=async()=>{
+ alert("Button working");
  const {error}=await db.auth.signInWithPassword({
   email:el("email").value,
   password:el("password").value
