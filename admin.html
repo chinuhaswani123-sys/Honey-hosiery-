@@ -60,7 +60,11 @@ const db=supabase.createClient(URL,KEY);
 
 const el=id=>document.getElementById(id);
 let editingId=null;
-
+window.loginBox = document.getElementById("loginBox");
+window.panel = document.getElementById("panel");
+window.products = document.getElementById("products");
+window.loginMsg = document.getElementById("loginMsg");
+window.msg = document.getElementById("msg");
 el("loginBtn").onclick=async()=>{
  const {error}=await db.auth.signInWithPassword({
   email:el("email").value,
