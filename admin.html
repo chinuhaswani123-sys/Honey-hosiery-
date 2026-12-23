@@ -22,17 +22,18 @@ button{background:#172554;color:white;border:0;border-radius:7px}
 <body>
 <main>
 <h2>Honey Hosiery Admin</h2>
+
 <div class="box" id="loginBox">
 <h3>Admin Login</h3>
 <input id="email" type="email" placeholder="Admin email">
 <input id="password" type="password" placeholder="Password">
-<button id="loginBtn">Login</button>
+<button type="button" id="loginBtn">Login</button>
 <p id="loginMsg"></p>
 </div>
 
 <div id="panel" class="hidden">
 <div class="box">
-<button id="logoutBtn">Logout</button>
+<button type="button" id="logoutBtn">Logout</button>
 <h3>Add / Edit Product</h3>
 <input id="name" placeholder="Product name">
 <input id="category" placeholder="Category">
@@ -40,8 +41,8 @@ button{background:#172554;color:white;border:0;border-radius:7px}
 <textarea id="description" placeholder="Product details"></textarea>
 <label>Product photo</label>
 <input id="photo" type="file" accept="image/*">
-<button id="saveBtn">Save Product</button>
-<button id="clearBtn">Clear Form</button>
+<button type="button" id="saveBtn">Save Product</button>
+<button type="button" id="clearBtn">Clear Form</button>
 <p id="msg"></p>
 </div>
 
@@ -53,31 +54,26 @@ button{background:#172554;color:white;border:0;border-radius:7px}
 </main>
 
 <script>
- alert("Page script started");
 const URL="https://dioyhfysqbozmgywdodr.supabase.co";
 const KEY="sb_publishable_eIdrcjUGtgG3mnjY_dH3Og_9RjvRgKn";
-const db=supabase.createClient(URL,KEY);
 
 const el=id=>document.getElementById(id);
+const db=supabase.createClient(URL,KEY);
 let editingId=null;
-window.loginBox = document.getElementById("loginBox");
-window.panel = document.getElementById("panel");
-window.products = document.getElementById("products");
-window.loginMsg = document.getElementById("loginMsg");
- window.msg = document.getElementById("msg");
- document.getElementById("loginBtn").disabled=false;
-console.log("Login button ready");
- el("loginBtn").addEventListener("click", async function(){
- alert("Login click ho gaya");
-});
- el("loginMsg").textContent="Button click working";
- const {error}=await db.auth.signInWithPassword({
-  email:el("email").value,
+
+async function login(){
+ el("loginMsg").textContent="Checking login...";
+ const {data,error}=await db.auth.signInWithPassword({
+  email:el("email").value.trim(),
   password:el("password").value
  });
- if(error){el("loginMsg").textContent=error.message;return;}
- showPanel();
-};
+ if(error){
+  el("loginMsg").textContent=error.message;
+  return;
+ }
+ el("loginMsg").textContent="Login successful";
+ await showPanel();
+}
 
 async function showPanel(){
  el("loginBox").classList.add("hidden");
@@ -85,9 +81,23 @@ async function showPanel(){
  await loadProducts();
 }
 
+el("loginBtn").addEventListener("click",login);
+
+el("logoutBtn").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ el("panel").classList.add("hidden");
+ el("loginBox").classList.remove("hidden");
+ el("loginMsg").textContent="Logged out";
+});
+
+async function loadProducts(){
  el("products").textContent="Loading...";
  const {data,error}=await db.from("Product").select("*").order("id");
- if(error){el("products").textContent=error.message;return;}
+
+ if(error){
+  el("products").textContent=error.message;
+  return;
+ }
 
  el("products").replaceChildren();
 
@@ -103,8 +113,10 @@ async function showPanel(){
 
   const title=document.createElement("h3");
   title.textContent=p.name||"";
+
   const details=document.createElement("p");
   details.textContent=(p.category||"")+" | Rs. "+(p.price||0);
+
   const desc=document.createElement("p");
   desc.textContent=p.description||"";
 
@@ -121,12 +133,17 @@ async function showPanel(){
   el("products").append(item);
  });
 
- if(data.length===0)el("products").textContent="No products yet.";
+ if(data.length===0){
+  el("products").textContent="No products yet.";
+ }
 }
 
 async function saveProduct(){
  const productName=el("name").value.trim();
- if(!productName){alert("Product name likho");return;}
+ if(!productName){
+  alert("Product name likho");
+  return;
+ }
 
  el("msg").textContent="Saving...";
  const file=el("photo").files[0];
@@ -135,7 +152,12 @@ async function saveProduct(){
  if(file){
   const fileName=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
   const {error}=await db.storage.from("product-images").upload(fileName,file);
-  if(error){el("msg").textContent=error.message;return;}
+
+  if(error){
+   el("msg").textContent=error.message;
+   return;
+  }
+
   imageUrl=db.storage.from("product-images").getPublicUrl(fileName).data.publicUrl;
  }
 
@@ -155,7 +177,10 @@ async function saveProduct(){
   result=await db.from("Product").insert([values]);
  }
 
- if(result.error){el("msg").textContent=result.error.message;return;}
+ if(result.error){
+  el("msg").textContent=result.error.message;
+  return;
+ }
 
  el("msg").textContent="Product saved successfully!";
  clearForm();
@@ -164,21 +189,31 @@ async function saveProduct(){
 
 async function editProduct(id){
  const {data,error}=await db.from("Product").select("*").eq("id",id).single();
- if(error){alert(error.message);return;}
+
+ if(error){
+  alert(error.message);
+  return;
+ }
 
  editingId=id;
  el("name").value=data.name||"";
  el("category").value=data.category||"";
  el("price").value=data.price||"";
  el("description").value=data.description||"";
- el("msg").textContent="Editing product. Choose a new photo only if needed.";
+ el("msg").textContent="Editing product";
  window.scrollTo(0,0);
 }
 
 async function deleteProduct(id){
  if(!confirm("Delete this product?"))return;
+
  const {error}=await db.from("Product").delete().eq("id",id);
- if(error){alert(error.message);return;}
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
  await loadProducts();
 }
 
@@ -192,13 +227,16 @@ function clearForm(){
  el("msg").textContent="";
 }
 
-el("saveBtn").onclick=saveProduct;
-el("clearBtn").onclick=clearForm;
+el("saveBtn").addEventListener("click",saveProduct);
+el("clearBtn").addEventListener("click",clearForm);
 
-db.auth.getSession().then(({data})=>{
+db.auth.getSession().then(({data,error})=>{
+ if(error){
+  el("loginMsg").textContent=error.message;
+  return;
+ }
  if(data.session)showPanel();
 });
 </script>
 </body>
 </html>
-
