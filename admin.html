@@ -58,7 +58,7 @@ const URL="https://dioyhfysqbozmgywdodr.supabase.co";
 const KEY="sb_publishable_eIdrcjUGtgG3mnjY_dH3Og_9RjvRgKn";
 
 const el=id=>document.getElementById(id);
-const db=supabase.createClient(URL,KEY);
+var db=supabase.createClient(URL,KEY);
 let editingId=null;
 
 async function login(){
