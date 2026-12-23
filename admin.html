@@ -67,7 +67,9 @@ window.loginMsg = document.getElementById("loginMsg");
  window.msg = document.getElementById("msg");
  document.getElementById("loginBtn").disabled=false;
 console.log("Login button ready");
- el("loginBtn").onclick=async()=>{
+ el("loginBtn").addEventListener("click", async function(){
+ alert("Login click ho gaya");
+});
  el("loginMsg").textContent="Button click working";
  const {error}=await db.auth.signInWithPassword({
   email:el("email").value,
