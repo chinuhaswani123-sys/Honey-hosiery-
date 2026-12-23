@@ -85,13 +85,6 @@ async function showPanel(){
  await loadProducts();
 }
 
-el("logoutBtn").onclick=async()=>{
- await db.auth.signOut();
- el("panel").classList.add("hidden");
- el("loginBox").classList.remove("hidden");
-};
-
-async function loadProducts(){
  el("products").textContent="Loading...";
  const {data,error}=await db.from("Product").select("*").order("id");
  if(error){el("products").textContent=error.message;return;}
