@@ -63,16 +63,29 @@ let editingId=null;
 
 async function login(){
  el("loginMsg").textContent="Checking login...";
- const {data,error}=await db.auth.signInWithPassword({
-  email:el("email").value.trim(),
-  password:el("password").value
- });
- if(error){
-  el("loginMsg").textContent=error.message;
-  return;
+
+ try{
+  const result=await Promise.race([
+   db.auth.signInWithPassword({
+    email:el("email").value.trim(),
+    password:el("password").value
+   }),
+   new Promise((_,reject)=>
+    setTimeout(()=>reject(new Error("Connection timeout. Dobara try karo.")),15000)
+   )
+  ]);
+
+  if(result.error){
+   el("loginMsg").textContent=result.error.message;
+   return;
+  }
+
+  el("loginMsg").textContent="Login successful";
+  await showPanel();
+
+ }catch(e){
+  el("loginMsg").textContent="Error: "+e.message;
  }
- el("loginMsg").textContent="Login successful";
- await showPanel();
 }
 
 async function showPanel(){
