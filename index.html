@@ -34,6 +34,60 @@ section{padding:54px 20px}.wrap{max-width:1100px;margin:auto}.head{text-align:ce
 <section id="about"><div class="wrap"><div class="head"><h2>About Honey Hosiery</h2><p>Your wholesale men's lowers shop in vidhata market,baliram peth, Jalgaon.</p></div><div class="cards"><div class="card"><h3>🏪 Wholesale Shop</h3><p>Men's lowers for retailers and bulk buyers.</p></div><div class="card"><h3>📍 Shop Location</h3><p>shop no. 1, vidhata market,baliram peth, Jalgaon.</p></div><div class="card"><h3>💬 Direct Contact</h3><p>Call or WhatsApp for product and bulk order enquiries.</p></div></div></div></section>
 <section id="contact" class="contact"><div class="wrap"><div class="head"><h2>Contact Honey Hosiery</h2><p>For men's lowers wholesale and bulk order enquiries.</p></div><div class="contact-grid"><div class="contact-card"><h3>📍 Visit Our Shop</h3><p>shop no. 1,vidhata market, behind manohar sadi, baliram peth, jalgaon </p></div><div class="contact-card"><h3>📞 Call / WhatsApp</h3><p>8888306851</p><a class="btn gold" href="tel:+918888306851">Call Now</a><a class="btn outline" href="https://wa.me/918888306851" target="_blank">WhatsApp Us</a></div></div></div></section>
 </main><footer>© Honey Hosiery · Men's Lowers Wholesale · Jalgaon</footer><a class="float" href="https://wa.me/918888306851" target="_blank">WhatsApp</a>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const db = createClient(
+  "https://dioyhfysqbozmgywdodr.supabase.co",
+  "sb_publishable_eIdrcjUGtgG3mnjY_dH3Og_9RjvRgKn"
+);
+
+async function showProducts() {
+  const grid = document.querySelector(".grid");
+  const { data, error } = await db
+    .from("Product")
+    .select("*")
+    .order("id", { ascending: false });
+
+  if (error) {
+    grid.textContent = "Products load nahi ho paye.";
+    return;
+  }
+
+  grid.replaceChildren();
+
+  data.forEach(p => {
+    const card = document.createElement("article");
+    card.className = "product";
+
+    if (p.image_url) {
+      const img = document.createElement("img");
+      img.src = p.image_url;
+      img.alt = p.name || "Honey Hosiery product";
+      card.append(img);
+    }
+
+    const info = document.createElement("div");
+    info.className = "info";
+
+    const name = document.createElement("h3");
+    name.textContent = p.name || "";
+
+    const details = document.createElement("p");
+    details.textContent =
+      (p.category || "") + " | Rs. " + (p.price || 0);
+
+    const description = document.createElement("p");
+    description.textContent = p.description || "";
+
+    info.append(name, details, description);
+    card.append(info);
+    grid.append(card);
+  });
+}
+
+showProducts();
+</script>  
 </body></html>
 <div id="photoViewer" style="display:none;position:fixed;inset:0;background:#000e;z-index:9999;align-items:center;justify-content:center;padding:15px;" onclick="this.style.display='none'">
 <img id="largePhoto" src="" style="max-width:95%;max-height:90%;object-fit:contain;">
