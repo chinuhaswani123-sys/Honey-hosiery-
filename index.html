@@ -80,6 +80,16 @@ if (p.image_url) seenImages.add(p.image_url);
 
     info.append(name, details, description);
     card.append(info);
+    const wa = document.createElement("a");
+wa.href = "https://wa.me/918888306851?text=" +
+  encodeURIComponent("Hello Honey Hosiery, mujhe " + p.name + " ke baare mein enquiry karni hai.");
+wa.target = "_blank";
+wa.className = "btn gold";
+wa.textContent = "WhatsApp Enquiry";
+wa.style.display = "block";
+wa.style.textAlign = "center";
+wa.style.margin = "10px";
+card.append(wa);
     grid.append(card);
   });
 }
