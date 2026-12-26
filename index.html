@@ -54,9 +54,11 @@ async function showProducts() {
     return;
   }
 
-  grid.replaceChildren();
-
+  
+const seenImages = new Set();
   data.forEach(p => {
+    if (p.image_url && seenImages.has(p.image_url)) return;
+if (p.image_url) seenImages.add(p.image_url);
     const card = document.createElement("article");
     card.className = "product";
 
