@@ -27,7 +27,7 @@ button{background:#172554;color:white;border:0;border-radius:7px}
 <h3>Admin Login</h3>
 <input id="email" type="email" placeholder="Admin email">
 <input id="password" type="password" placeholder="Password">
-<button type="button" id="loginBtn" onclick="login()">Login</button>
+<button type="button" id="loginBtn">Login</button>
 <p id="loginMsg"></p>
 </div>
 
@@ -53,12 +53,13 @@ button{background:#172554;color:white;border:0;border-radius:7px}
 </div>
 </main>
 
-<script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const URL="https://dioyhfysqbozmgywdodr.supabase.co";
 const KEY="sb_publishable_eIdrcjUGtgG3mnjY_dH3Og_9RjvRgKn";
 
 const el=id=>document.getElementById(id);
-var db=supabase.createClient(URL,KEY);
+var db=createClient(URL,KEY);
 let editingId=null;
 
 async function login(){
